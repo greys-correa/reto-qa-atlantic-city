@@ -11,6 +11,7 @@ Java 21, Selenium, Cucumber, JUnit y WebDriverManager (descarga el driver autom�
 | `src/test/resources/features/login.feature` | Login automatizado (pregunta 10) |
 | `src/test/resources/features/deposito_pago_qr.feature` | Diseño de casos (preguntas 1 y 2), no ejecutable |
 | [Respuestas 3 a 7](#respuestas-3-a-7-depósito-pasarela-pago-con-qr) | Estrategias, herramientas, técnicas, performance y punto de quiebre |
+| [Respuestas 8 y 9](#respuestas-8-y-9-consultas-en-sql-server) | Consultas SQL Server sobre `Depositos` y `Usuarios` |
 
 ## Ejecución
 
@@ -133,3 +134,31 @@ El punto de quiebre sería la cantidad de jugadores en la que los depósitos por
 Por ejemplo, si con 300 jugadores todo cumple, con 400 el QR tarda 4 segundos y con 500 los errores llegan al 9 %, el quiebre está entre 400 y 500, y la capacidad segura es de 300.
 
 Si aparece un depósito duplicado o perdido, detendría la prueba y lo reportaría como defecto crítico, sin importar la carga.
+
+## Respuestas 8 y 9: Consultas en SQL Server
+
+Usan las tablas `Depositos` y `Usuarios` del Anexo 2. En ambas ordeno por fecha de creación y, si dos depósitos tienen la misma fecha, por `IdDeposito`, para que el último registro generado salga primero.
+
+### 8. Depósitos exitosos entre 10 y 100 soles
+
+```sql
+SELECT IdDeposito, UsuarioId, Monto, Moneda, Estado, FechaCreacion
+FROM Depositos
+WHERE Monto BETWEEN 10 AND 100   -- BETWEEN incluye 10 y 100
+  AND Estado = 'Exitoso'
+  AND Moneda = 'PEN'
+ORDER BY FechaCreacion DESC, IdDeposito DESC;
+```
+
+### 9. Depósitos pendientes de 100 soles del usuario Testcalimaco35
+
+```sql
+SELECT d.IdDeposito, u.NombreUsuario, u.Email, d.Monto, d.Moneda, d.Estado, d.FechaCreacion
+FROM Depositos d
+INNER JOIN Usuarios u ON d.UsuarioId = u.IdUsuario
+WHERE u.NombreUsuario = 'Testcalimaco35'
+  AND d.Monto = 100
+  AND d.Estado = 'Pendiente'
+  AND d.Moneda = 'PEN'
+ORDER BY d.FechaCreacion DESC, d.IdDeposito DESC;
+```
